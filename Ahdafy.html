@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6d28d9">
+<title>أهدافي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#f5f3ff,#ecfeff 50%,#fff7ed);color:#1f2937;min-height:100vh;padding-bottom:90px;line-height:1.7}
+.wrap{max-width:720px;margin:auto;padding:0 16px}
+header{background:linear-gradient(135deg,#6d28d9,#db2777 55%,#f59e0b);color:#fff;padding:18px 0 22px;border-radius:0 0 28px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:1.7rem}h2{font-size:1.15rem;margin:18px 0 8px}h3{font-size:1rem}
+header select{width:auto;background:#fff;color:#4c1d95;font-weight:700}
+.quote{background:rgba(255,255,255,.18);border-radius:16px;padding:12px;margin-top:12px;font-weight:600}
+.quote small{display:block;opacity:.85;font-weight:400}
+.card{background:#fff;border-radius:18px;padding:14px;margin-top:12px;box-shadow:0 4px 14px rgba(76,29,149,.09)}
+.cat{border-top:6px solid var(--c)}
+.cat h3{color:var(--c)}
+input,select,textarea,button{font:inherit;border-radius:11px;border:1.5px solid #e5e7eb;padding:8px 10px;width:100%;background:#fff;color:#1f2937}
+textarea{min-height:64px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;accent-color:#16a34a;flex:none}
+input[type=range]{padding:0;border:0;accent-color:#7c3aed}
+button{cursor:pointer;border:0;background:#7c3aed;color:#fff;font-weight:700;width:auto}
+button.ghost{background:#f3f4f6;color:#374151}
+button.danger{background:#fee2e2;color:#b91c1c}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.row>input,.row>select{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:.85rem;color:#6b7280;display:block;margin-top:8px}
+.bar{height:10px;background:#eef2ff;border-radius:99px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--c,#7c3aed);border-radius:99px}
+details.goal{border:1.5px solid #eee;border-radius:14px;padding:9px 11px;margin-top:8px}
+details.goal summary{cursor:pointer;font-weight:700;list-style:none}
+.tag{font-size:.75rem;border-radius:99px;padding:1px 9px;background:#f3f4f6;margin-inline-start:6px;white-space:nowrap}
+.done{background:#dcfce7;color:#166534}.late{background:#fee2e2;color:#991b1b}
+.seg{display:flex;gap:6px;margin-top:14px}
+.seg button{flex:1;background:#fff;color:#6d28d9;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.seg button.on{background:linear-gradient(135deg,#6d28d9,#db2777);color:#fff}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:7px 4px calc(7px + env(safe-area-inset-bottom,0px));box-shadow:0 -3px 14px rgba(0,0,0,.1)}
+nav button{background:none;color:#9ca3af;font-size:.75rem;line-height:1.5;flex:1;padding:4px}
+nav button span{display:block;font-size:1.35rem}
+nav button.on{color:#6d28d9;background:#f5f3ff}
+.check{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:#f9fafb;margin-top:6px;color:#1f2937;font-size:1rem}
+.check.on{background:#dcfce7}
+.stat{text-align:center;border-radius:14px;padding:10px;background:#f5f3ff}
+.stat b{display:block;font-size:1.35rem;color:#6d28d9}
+a.claude{display:block;text-align:center;background:linear-gradient(135deg,#d97757,#b45309);color:#fff;text-decoration:none;border-radius:14px;padding:12px;font-weight:700;margin-top:14px}
+.muted{color:#6b7280;font-size:.85rem}
+#warn{display:none;background:#fef3c7;color:#92400e}
+#note{display:none;position:fixed;bottom:100px;left:16px;right:16px;background:#1f2937;color:#fff;border-radius:12px;padding:10px;text-align:center}
+:root{color-scheme:light}
+svg{width:100%;height:120px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>🎯 أهدافي</h1><select id="year" aria-label="السنة"></select></div>
+  <div class="muted" style="color:#fff" id="countdown"></div>
+  <div class="quote" id="quote"></div>
+</div></header>
+<main class="wrap">
+  <div class="card" id="warn">⚠️ المتصفح ده مش بيحفظ البيانات. افتح الملف في Chrome أو Safari، وخد نسخة احتياطية.</div>
+  <div id="view"></div>
+</main>
+<div id="note" role="status"></div>
+<nav id="nav"></nav>
+
+<script>
+const CATS=[
+ ['personal','🙋 أهداف شخصية','#7c3aed'],
+ ['family','👨‍👩‍👧 أهداف العائلة','#db2777'],
+ ['job','💼 أهداف الوظيفة','#2563eb'],
+ ['health','💪 الصحة وتطوير الجسم','#16a34a'],
+ ['skill','🧠 إضافة مهارة','#ea580c'],
+ ['cert','🎓 الشهادات المهنية','#0891b2'],
+ ['religion','🕌 المستوى الديني','#0f766e']
+];
+const TERMS={short:'⚡ قصيرة الأجل',long:'🏔️ طويلة الأجل'};
+const COLORS=['#9333ea','#c2410c','#0369a1','#be123c'];
+const QUOTES=[
+ ['﴿وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ﴾','سورة النجم: 39'],
+ ['﴿إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ﴾','سورة الرعد: 11'],
+ ['﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا﴾','سورة الشرح: 5'],
+ ['﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾','سورة طه: 114'],
+ ['أحب الأعمال إلى الله أدومها وإن قل','حديث شريف، متفق عليه'],
+ ['المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف','حديث شريف، رواه مسلم'],
+ ['على قدر أهل العزم تأتي العزائمُ','المتنبي'],
+ ['من جدَّ وجد، ومن زرع حصد','مثل عربي'],
+ ['خطوة صغيرة كل يوم أقوى من حماس يوم واحد','دفعة اليوم'],
+ ['الهدف المكتوب نصف الطريق، والنصف الآخر التزامك','دفعة اليوم'],
+ ['لا تقارن بدايتك بمنتصف طريق غيرك','دفعة اليوم'],
+ ['التعثر ليس نهاية الطريق، التوقف هو النهاية','دفعة اليوم'],
+ ['استثمارك في مهارتك لا يضيع','دفعة اليوم'],
+ ['ابدأ بما تستطيع، وحسّن وأنت تمشي','دفعة اليوم']
+];
+const PRAYERS=['الظهر','العصر','المغرب','العشاء','الفجر'];
+const WIRD=['أذكار الصباح','أذكار المساء','أذكار بعد الصلاة','ورد القرآن','أذكار النوم'];
+const KEY='ahdafy.v1';
+
+let S={year:2027,goals:[],cats:[],health:{log:[]},days:{}};
+let storageOK=true;
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));localStorage.setItem(KEY+'.t','1')}catch(e){storageOK=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOK=false;warn.style.display='block'}}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const allCats=()=>CATS.concat(S.cats.map((c,i)=>[c.id,'⭐ '+c.name,COLORS[i%COLORS.length]]));
+const yearGoals=()=>S.goals.filter(g=>g.year===S.year);
+const avg=a=>a.length?Math.round(a.reduce((t,g)=>t+g.pct,0)/a.length):0;
+const bar=(p,c)=>`<div class="bar" style="--c:${c||'#7c3aed'}"><i style="width:${p}%"></i></div>`;
+
+let tab='home',term='short',open=new Set(),quoteShift=0,dayShift=0;
+
+function renderTop(){
+  const now=new Date();
+  const years=new Set([S.year]);for(let y=2026;y<=2035;y++)years.add(y);
+  $('#year').innerHTML=[...years].sort().map(y=>`<option ${y===S.year?'selected':''}>${y}</option>`).join('');
+  const left=Math.ceil((new Date(S.year,11,31,23,59)-now)/864e5);
+  $('#countdown').textContent=now.getFullYear()<S.year?`باقي ${Math.ceil((new Date(S.year,0,1)-now)/864e5)} يوم على بداية ${S.year}`:left>0?`باقي ${left} يوم على نهاية ${S.year}`:`سنة ${S.year} انتهت`;
+  const dayNo=Math.floor((now-now.getTimezoneOffset()*6e4)/864e5);
+  const q=QUOTES[(dayNo+quoteShift)%QUOTES.length];
+  $('#quote').innerHTML=`✨ ${q[0]}<small>${q[1]} · <span id="nextQ" style="cursor:pointer;text-decoration:underline">حكمة تانية</span></small>`;
+  $('#nextQ').onclick=()=>{quoteShift++;renderTop()};
+}
+
+function claudeLink(){
+  const lines=yearGoals().map(g=>`- ${g.title} (${g.pct}%)`).join('\n').slice(0,1200);
+  const p=`ساعدني أطور أهدافي لسنة ${S.year} أو أضيف ميزة جديدة لتطبيق "أهدافي".\n${lines}`;
+  return `<a class="claude" target="_blank" rel="noopener" href="https://claude.ai/new?q=${encodeURIComponent(p)}">✳️ اطلب إضافة أو نصيحة من Claude</a>
+  <p class="muted">الرابط بيفتح محادثة جديدة وفيها أسماء أهدافك ونسبها. للتعديل على التطبيق ارفق ملف index.html في المحادثة.</p>`;
+}
+
+function goalHTML(g,c){
+  const late=g.due&&g.pct<100&&g.due<iso(new Date());
+  const status=g.pct>=100?'<span class="tag done">✅ تحقق</span>':late?`<span class="tag late">⏰ متأخر ${g.pct}%</span>`:`<span class="tag">${g.pct}%</span>`;
+  return `<details class="goal" data-id="${g.id}" ${open.has(g.id)?'open':''}>
+  <summary>${esc(g.title)} ${status}${bar(g.pct,c)}</summary>
+  <label>اسم الهدف</label><input data-f="title" value="${esc(g.title)}">
+  <div class="check ${g.pct>=100?'on':''}"><input type="checkbox" data-f="done" ${g.pct>=100?'checked':''}> هل حققت الهدف ده؟</div>
+  <label>نسبة التحقيق: <b>${g.pct}%</b></label><input type="range" min="0" max="100" step="5" data-f="pct" value="${g.pct}">
+  <label>إيه اللي حققته؟</label><textarea data-f="achieved">${esc(g.achieved)}</textarea>
+  <label>الخطوة الجاية</label><input data-f="next" value="${esc(g.next)}">
+  <div class="grid"><div><label>الموعد المستهدف</label><input type="date" data-f="due" value="${esc(g.due)}"></div>
+  <div><label>المدة</label><select data-f="term"><option value="short" ${g.term==='short'?'selected':''}>قصير الأجل</option><option value="long" ${g.term==='long'?'selected':''}>طويل الأجل</option></select></div></div>
+  <div class="row"><button class="danger" data-del="${g.id}">🗑️ حذف الهدف</button></div>
+  </details>`;
+}
+
+function goalsView(){
+  let h=`<div class="seg">${Object.entries(TERMS).map(([k,v])=>`<button data-term="${k}" class="${term===k?'on':''}">${v}</button>`).join('')}</div>
+  <p class="muted">${term==='short'?'أهداف تتحقق خلال سنة أو أقل':'أهداف محتاجة أكتر من سنة'}</p>`;
+  for(const [id,name,c] of allCats()){
+    const list=yearGoals().filter(g=>g.cat===id&&g.term===term);
+    h+=`<div class="card cat" style="--c:${c}"><h3>${esc(name)} <span class="tag">${list.length}</span></h3>
+    ${list.map(g=>goalHTML(g,c)).join('')}
+    <form class="row" data-add="${id}"><input placeholder="اكتب هدف جديد…" required><button style="background:${c}">➕ أضف</button></form>
+    ${id==='health'?'<div class="row"><button class="ghost" data-go="health">⚖️ متابعة الوزن ونسبة الدهون</button></div>':''}
+    ${id==='religion'?'<div class="row"><button class="ghost" data-go="faith">🕌 متابعة الصلاة والورد</button></div>':''}</div>`;
+  }
+  return h+`<form class="card" id="addCat"><h3>🆕 قسم جديد</h3><div class="row"><input placeholder="مثلاً: أهداف مالية، سفر…" required><button>إضافة</button></div></form>`+claudeLink();
+}
+
+function homeView(){
+  const g=yearGoals(),done=g.filter(x=>x.pct>=100).length;
+  return `<div class="card"><h3>إنجازك في ${S.year}: ${avg(g)}%</h3>${bar(avg(g))}
+  <div class="grid"><div class="stat"><b>${g.length}</b>هدف</div><div class="stat"><b>${done}</b>تحقق</div></div></div>
+  <div class="card"><h3>حسب القسم</h3>${allCats().map(([id,n,c])=>{const l=g.filter(x=>x.cat===id);return `<label>${esc(n)} · ${l.length?avg(l)+'%':'لسه مفيش أهداف'}</label>${bar(avg(l),c)}`}).join('')}</div>
+  <div class="row"><button data-go="goals" style="flex:1">➕ اكتب أهدافك</button></div>
+  <div class="card"><h3>💾 نسخة احتياطية</h3><p class="muted">بياناتك محفوظة على الجهاز ده بس. خد نسخة كل فترة.</p>
+  <div class="row"><button id="exp">تنزيل نسخة</button><button class="ghost" id="imp">استرجاع نسخة</button><input type="file" id="file" accept=".json" hidden></div></div>`+claudeLink();
+}
+
+function healthView(){
+  const H=S.health,log=[...H.log].sort((a,b)=>a.date.localeCompare(b.date));
+  const last=k=>[...log].reverse().find(e=>e[k]!=null)?.[k];
+  const start=H.start??log[0]?.w, cur=last('w')??start, fat=last('f'), target=H.target;
+  const n=v=>v==null||Number.isNaN(v)?'—':Math.round(v*10)/10;
+  let pct=0,change=null,remain=null;
+  if(start!=null&&cur!=null) change=start-cur;
+  if(target!=null&&cur!=null){remain=Math.max(0,cur-target);
+    if(start!=null&&start>target)pct=Math.min(100,Math.max(0,Math.round((start-cur)/(start-target)*100)));
+    if(cur<=target)pct=100}
+  const bmi=cur&&H.height?cur/((H.height/100)**2):null;
+  const wanted=start!=null&&target!=null?Math.max(0,start-target):null;
+  let chart='';
+  const pts=log.filter(e=>e.w!=null);
+  if(pts.length>1){const w=pts.map(e=>e.w),mn=Math.min(...w),mx=Math.max(...w),r=mx-mn||1;
+    chart=`<svg viewBox="0 0 300 120" preserveAspectRatio="none" direction="ltr"><polyline fill="none" stroke="#16a34a" stroke-width="3" points="${pts.map((e,i)=>`${5+i*290/(pts.length-1)},${110-(e.w-mn)/r*100}`).join(' ')}"/></svg><p class="muted">تطور الوزن (الأقدم من الشمال)</p>`}
+  const num=(k,l,v)=>`<div><label>${l}</label><input type="number" step="0.1" min="0" inputmode="decimal" data-h="${k}" value="${v??''}"></div>`;
+  return `<div class="card cat" style="--c:#16a34a"><h3>⚖️ هدفي للجسم</h3><div class="grid">
+  ${num('start','وزن البداية (كجم)',H.start)}${num('target','الوزن المطلوب (كجم)',H.target)}
+  ${num('lose','عايز أفقد (كجم)',wanted==null?null:n(wanted))}${num('height','الطول (سم)',H.height)}
+  ${num('fatTarget','نسبة الدهون المستهدفة %',H.fatTarget)}</div></div>
+  <div class="card"><div class="grid">
+  <div class="stat"><b>${n(cur)}</b>وزني الحالي</div><div class="stat"><b>${n(target)}</b>المطلوب</div>
+  <div class="stat"><b>${n(change==null?null:Math.abs(change))}</b>${change!=null&&change<0?'زيادة (كجم)':'اللي خسرته (كجم)'}</div><div class="stat"><b>${n(remain)}</b>الباقي (كجم)</div>
+  <div class="stat"><b>${n(fat)}${fat!=null?'%':''}</b>نسبة الدهون</div><div class="stat"><b>${n(bmi)}</b>مؤشر كتلة الجسم</div></div>
+  <label>خسرت ${pct}% من هدفك</label>${bar(pct,'#16a34a')}${chart}</div>
+  <form class="card" id="addW"><h3>📝 قياس جديد</h3><div class="grid">
+  <div><label>التاريخ</label><input type="date" name="date" required value="${iso(new Date())}"></div>
+  <div><label>الوزن (كجم)</label><input type="number" step="0.1" min="20" max="400" name="w" required></div>
+  <div><label>نسبة الدهون % (اختياري)</label><input type="number" step="0.1" min="2" max="75" name="f"></div></div>
+  <div class="row"><button style="background:#16a34a">حفظ القياس</button></div>
+  ${[...log].reverse().slice(0,10).map(e=>`<div class="check"><span style="flex:1">${e.date} · ${e.w} كجم${e.f!=null?' · دهون '+e.f+'%':''}</span><button type="button" class="danger" data-delw="${e.date}">حذف</button></div>`).join('')}</form>`;
+}
+
+// اليوم هنا يبدأ من الظهر وينتهي بفجر اليوم التالي
+function prayerDate(shift){const d=new Date(Date.now()-11*36e5);d.setDate(d.getDate()+shift);return d}
+function faithView(){
+  const d=prayerDate(dayShift),k=iso(d),rec=S.days[k]||{};
+  const item=(key,label)=>`<label class="check ${rec[key]?'on':''}"><input type="checkbox" data-day="${key}" ${rec[key]?'checked':''}> ${label}</label>`;
+  const p=PRAYERS.filter((_,i)=>rec['p'+i]).length;
+  const week=Array.from({length:7},(_,i)=>{const x=prayerDate(i-6),r=S.days[iso(x)]||{};const c=PRAYERS.filter((_,j)=>r['p'+j]).length;return `<div class="stat"><b>${c}/5</b><small>${x.toLocaleDateString('ar-EG',{weekday:'short'})}</small></div>`}).join('');
+  return `<div class="row"><button class="ghost" data-shift="-1">→ اليوم السابق</button><b style="flex:1;text-align:center">${d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}</b><button class="ghost" data-shift="1" ${dayShift>=0?'disabled':''}>التالي ←</button></div>
+  <p class="muted">اليوم من الظهر لحد فجر اليوم اللي بعده.</p>
+  <div class="card cat" style="--c:#0f766e"><h3>🕌 الصلوات (${p}/5)</h3>${bar(p*20,'#0f766e')}${PRAYERS.map((n,i)=>item('p'+i,n)).join('')}</div>
+  <div class="card cat" style="--c:#b45309"><h3>📖 الأذكار وورد القرآن</h3>${WIRD.map((n,i)=>item('w'+i,n)).join('')}
+  <label>وردي النهارده (السورة / عدد الصفحات)</label><input data-daytext="quran" value="${esc(rec.quran)}"></div>
+  <div class="card"><h3>📊 آخر ٧ أيام</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">${week}</div></div>`;
+}
+
+const TABS={home:['🏠','الرئيسية',homeView],goals:['🎯','الأهداف',goalsView],health:['💪','الصحة',healthView],faith:['🕌','الديني',faithView]};
+function render(){
+  $('#view').innerHTML=TABS[tab][2]();
+  $('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-go="${k}" class="${tab===k?'on':''}"><span>${v[0]}</span>${v[1]}</button>`).join('');
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,summary');if(!t)return;
+  const d=t.dataset;
+  if(t.tagName==='SUMMARY'){const el=t.parentElement;el.open?open.delete(el.dataset.id):open.add(el.dataset.id);return}
+  if(d.go){tab=d.go;render();scrollTo(0,0)}
+  else if(d.term){term=d.term;render()}
+  else if(d.shift){dayShift=Math.min(0,dayShift+ +d.shift);render()}
+  else if(d.del){if(sure(t)){S.goals=S.goals.filter(g=>g.id!==d.del);save();render()}}
+  else if(d.delw){S.health.log=S.health.log.filter(x=>x.date!==d.delw);save();render()}
+  else if(t.id==='exp'){const filename='ahdafy-backup-'+iso(new Date())+'.json',data=JSON.stringify(S);
+    if(dl)dl.save({filename,data}).catch(()=>say('النسخة ما اتنزلتش'));
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click()}}
+  else if(t.id==='yes'){S=pending;pending=null;save();renderTop();render()}
+  else if(t.id==='imp')$('#file').click();
+});
+
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.dataset.add){const title=f.querySelector('input').value.trim();if(!title)return;
+    S.goals.push({id:'g'+Date.now(),year:S.year,cat:f.dataset.add,term,title,pct:0,achieved:'',next:'',due:''})}
+  else if(f.id==='addCat'){const name=f.querySelector('input').value.trim();if(!name)return;S.cats.push({id:'c'+Date.now(),name})}
+  else if(f.id==='addW'){const v=new FormData(f),date=v.get('date');
+    S.health.log=S.health.log.filter(x=>x.date!==date);
+    S.health.log.push({date,w:+v.get('w'),f:v.get('f')?+v.get('f'):null})}
+  save();render();
+});
+
+document.addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;
+  if(t.id==='year'){S.year=+t.value;save();renderTop();render();return}
+  if(t.id==='file'){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.goals))throw 0;
+      pending=Object.assign({year:2027,goals:[],cats:[],health:{log:[]},days:{}},x);$('#view').insertAdjacentHTML('afterbegin','<div class="card"><p>هيتم استبدال البيانات الحالية بالنسخة.</p><button id="yes">موافق، استبدل</button></div>');scrollTo(0,0)}catch(_){say('الملف ده مش نسخة صحيحة')}};
+    if(t.files[0])r.readAsText(t.files[0]);return}
+  if(d.f){const g=S.goals.find(x=>x.id===t.closest('.goal').dataset.id);
+    if(d.f==='done')g.pct=t.checked?100:0;else if(d.f==='pct')g.pct=+t.value;else g[d.f]=t.value;
+    save();if(['done','pct','title','due','term'].includes(d.f))render()}
+  else if(d.h){const H=S.health,v=t.value===''?null:+t.value;
+    if(d.h==='lose'){const start=H.start??H.log[0]?.w;
+      if(start==null){say('اكتب وزن البداية الأول');t.value='';return}
+      H.target=v==null?null:Math.round((start-v)*10)/10}
+    else H[d.h]=v;
+    save();render()}
+  else if(d.day||d.daytext){const k=iso(prayerDate(dayShift));S.days[k]=S.days[k]||{};
+    if(d.day)S.days[k][d.day]=t.checked;else S.days[k][d.daytext]=t.value;
+    save();if(d.day)render()}
+});
+
+let armed=null;
+function sure(b){if(armed===b)return true;armed=b;const t=b.textContent;b.textContent='اضغط تاني للتأكيد';setTimeout(()=>{b.textContent=t;armed=null},3000);return false}
+function say(m){const n=$('#note');n.textContent=m;n.style.display='block';setTimeout(()=>n.style.display='none',3500)}
+let pending=null,dl=null;
+if(window.claude?.use)window.claude.use('downloads').then(d=>dl=d);
+const warn=$('#warn');if(!storageOK)warn.style.display='block';
+renderTop();render();
+</script>
+</body>
+</html>
